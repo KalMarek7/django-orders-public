@@ -1,0 +1,113 @@
+{% extends "head.html" %}
+{% block content %}
+    <main class="container mx-auto px-4 py-8 md:max-w-11/12">
+        <div class="flex flex-row gap-4 items-start sm:items-center mb-8">
+            <div class="flex items-center gap-4 w-full justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="{% url "recipes:list" %}"
+                       class="p-2 rounded-lg bg-gray-100 dark:bg-[#670D2F] hover:bg-gray-200 dark:hover:bg-[#7A1538] transition-colors">
+                        <svg class="w-5 h-5 text-gray-600 dark:text-white"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </a>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Recipes</h1>
+                        <p class="text-sm text-gray-500 dark:text-[#EF88AD]">Manage your recipes</p>
+                    </div>
+                </div>
+                <a href="{% url 'recipes:recipe-create' %}"
+                   class="inline-flex items-center gap-2 px-4 py-2 bg-[#670D2F] hover:bg-[#7A1538] text-white rounded-lg transition-colors font-medium self-stretch">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Add New Recipe</span>
+                </a>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md overflow-hidden dark:bg-[#420720]">
+            {% comment %} <div class="relative h-96 w-full">
+                <img src="{{ recipe.image|default:'/placeholder.svg' }}" alt="{{ recipe.name }}" class="object-cover w-full h-full">
+            </div> {% endcomment %}
+            <div id="yoo" class="p-6 md:p-8">
+                <div class="flex flex-wrap justify-between items-start gap-4 mb-6">
+                    <div>
+                        <span class="inline-block bg-[#EF88AD] text-pink-800 dark:text-white text-sm font-medium px-3 py-1 rounded-full mb-3">
+                            {{ recipe.category }}
+                        </span>
+                        <h1 class="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white">{{ recipe.name }}</h1>
+                        <p class="text-gray-600 mt-2 max-w-3xl dark:text-[#EF88AD]">{{ recipe.description }}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="{% url 'recipes:recipe-update' recipe.pk %}"
+                           class="inline-flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-[#670D2F] hover:bg-gray-200 dark:hover:bg-[#7A1538] text-gray-700 dark:text-white rounded-lg transition-colors text-sm font-medium">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                                </path>
+                            </svg>
+                            Edit
+                        </a>
+                        <a href="{% url 'recipes:recipe-delete' recipe.pk %}"
+                           class="inline-flex items-center gap-2 px-3 py-2 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg transition-colors text-sm font-medium delete-btn">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                </path>
+                            </svg>
+                            Delete
+                        </a>
+                    </div>
+                </div>
+                {% comment %} <div class="grid grid-cols-3 md:grid-cols-4 gap-4 mb-8 max-w-xl">
+                    <div class="bg-gray-50 p-3 rounded-lg text-center">
+                        <span class="block text-sm text-gray-500">Time</span>
+                        <span class="font-medium">{{ recipe.time }}</span>
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-lg text-center">
+                        <span class="block text-sm text-gray-500">Difficulty</span>
+                        <span class="font-medium">{{ recipe.difficulty }}</span>
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-lg text-center">
+                        <span class="block text-sm text-gray-500">Servings</span>
+                        <span class="font-medium">{{ recipe.servings }}</span>
+                    </div>
+                </div> {% endcomment %}
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="md:col-span-1">
+                        <h2 class="text-xl font-bold mb-4 text-gray-800 dark:text-white">Ingredients</h2>
+                        <ul class="space-y-3">
+                            {% for ingredient in recipe.recipeingredient_set.all %}
+                                <li class="flex items-start">
+                                    <span class="inline-block h-2 w-2 rounded-full bg-pink-500 mt-2 mr-2"></span>
+                                    <span class="dark:text-[#EF88AD]">{{ ingredient.ingredient.name }} {{ ingredient.quantity }} {{ ingredient.unit }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% comment %} <div class="md:col-span-2">
+                        <h2 class="text-xl font-bold mb-4 text-gray-800">Instructions</h2>
+                        <ol class="space-y-6">
+                            {% for instruction in recipe.instructions %}
+                                <li class="flex">
+                                    <div class="shrink-0 mr-4">
+                                        <div class="flex items-center justify-center h-8 w-8 rounded-full bg-pink-100 text-pink-600 font-bold">
+                                            {{ forloop.counter }}
+                                        </div>
+                                    </div>
+                                    <p class="mt-1">{{ instruction }}</p>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    </div>
+                    <button class="justify-self-end">Click</button> {% endcomment %}
+                </div>
+            </div>
+        </div>
+    </main>
+    {% comment %} <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; {{ now|date:"Y" }} RecipeHub. All rights reserved.</p>
+        </div>
+    </footer> {% endcomment %}
+{% endblock content %}

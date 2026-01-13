@@ -1,0 +1,25 @@
+# Environments
+.env
+.venv
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Database
+db.sqlite3
+
+# Logs
+blocked_ips.log
+
+# Node/Tailwind
+node_modules/
+package-lock.json
+package.json
+
+theme/static_src/node_modules/
+theme/static_src/package-lock.json

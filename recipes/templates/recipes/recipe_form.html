@@ -1,0 +1,272 @@
+{% extends "home.html" %}
+{% block content %}
+    <main class="container mx-auto px-4 py-8 md:max-w-11/12">
+        <!-- Header Section -->
+        <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between mb-8">
+            <div class="flex items-center gap-4">
+                <a {% if object %}
+                       href="{% url 'recipes:recipe-detail' recipe.pk %}"
+                   {% else %}
+                       href="{% url 'recipes:list' %}"
+                   {% endif %}
+                   class="p-2 rounded-lg bg-gray-100 dark:bg-[#670D2F] hover:bg-gray-200 dark:hover:bg-[#7A1538] transition-colors">
+                    <svg class="w-5 h-5 text-gray-600 dark:text-white"
+                         fill="none"
+                         stroke="currentColor"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                        {% if object %}
+                            Update Recipe: {{ object.name }}
+                        {% else %}
+                            Create New Recipe
+                        {% endif %}
+                    </h1>
+                    <p class="text-sm text-gray-500 dark:text-[#EF88AD]">
+                        <a href="{% url 'recipes:list' %}" class="hover:underline">Back to recipes</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <form method="post" enctype="multipart/form-data" class="space-y-8">
+            {% csrf_token %}
+            <!-- Error Messages -->
+            {% if form.errors or formset.non_form_errors %}
+                <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
+                    <div class="flex items-start">
+                        <svg class="w-5 h-5 text-red-400 mt-0.5 mr-3"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                            </path>
+                        </svg>
+                        <div>
+                            <h3 class="text-sm font-medium text-red-800 dark:text-red-200">Please correct the following errors:</h3>
+                            <div class="mt-2 text-sm text-red-700 dark:text-red-300">
+                                {{ form.errors }}
+                                {{ formset.non_form_errors }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Main Form Section -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Basic Information Card -->
+                    <div class="bg-white dark:bg-[#420720] rounded-xl shadow-sm border border-gray-200 dark:border-[#670D2F] overflow-hidden">
+                        <div class="p-6 border-b border-gray-200 dark:border-[#670D2F]">
+                            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Recipe Information</h2>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Basic details about the recipe</p>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            {% for field in form %}
+                                {% if field.name != 'csrfmiddlewaretoken' %}
+                                    <div>
+                                        <label for="{{ field.id_for_label }}"
+                                               class="block text-sm font-medium text-gray-700 dark:text-[#EF88AD] mb-2">
+                                            {{ field.label }}
+                                        </label>
+                                        {{ field }}
+                                        {% for error in field.errors %}<p class="text-red-500 text-sm mt-1">{{ error }}</p>{% endfor %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <!-- Ingredients Section -->
+                    {% if formset %}
+                        <div class="bg-white dark:bg-[#420720] rounded-xl shadow-sm border border-gray-200 dark:border-[#670D2F] overflow-hidden">
+                            <div class="p-6 border-b border-gray-200 dark:border-[#670D2F]">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Ingredients</h2>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Add ingredients to this recipe</p>
+                                    </div>
+                                    <button type="button"
+                                            id="add-ingredient"
+                                            class="add-ingredient-button inline-flex items-center gap-2 px-3 py-2 bg-[#670D2F] hover:bg-[#7A1538] text-white rounded-lg transition-colors text-sm font-medium">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                        </svg>
+                                        Add Item
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <div id="ingredient-formset"
+                                     class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {{ formset.management_form }}
+                                    {% for ingredient_form in formset %}
+                                        <div class="ingredient-form bg-gray-50 dark:bg-[#670D2F] p-4 rounded-lg border border-gray-200 dark:border-[#7A1538] space-y-3">
+                                            <div class="flex items-center justify-between">
+                                                <h4 class="font-medium text-gray-900 dark:text-white text-sm">Ingredient {{ forloop.counter }}</h4>
+                                                {% if ingredient_form.instance.pk %}
+                                                    <div class="flex items-center">
+                                                        {{ ingredient_form.DELETE }}
+                                                        <label for="{{ ingredient_form.DELETE.id_for_label }}"
+                                                               class="text-red-500 hover:text-red-700 text-sm ml-2">
+                                                            Delete
+                                                        </label>
+                                                    </div>
+                                                {% else %}
+                                                    <button type="button"
+                                                            class="remove-ingredient text-red-500 hover:text-red-700 text-sm font-medium">
+                                                        Remove
+                                                    </button>
+                                                {% endif %}
+                                            </div>
+                                            {{ ingredient_form.id }}
+                                            {% for field in ingredient_form %}
+                                                {% if field.name != 'id' and field.name != 'DELETE' and field.name != 'recipe' %}
+                                                    <div>
+                                                        <label for="{{ field.id_for_label }}"
+                                                               class="block text-sm font-medium text-gray-700 dark:text-[#EF88AD] mb-2">
+                                                            {{ field.label }}
+                                                        </label>
+                                                        {{ field }}
+                                                        {% for error in field.errors %}<p class="error text-red-500 text-xs mt-1">{{ error }}</p>{% endfor %}
+                                                    </div>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    {% endfor %}
+                                    <!-- Template form for new items -->
+                                    <div class="ingredient-form bg-gray-50 dark:bg-[#670D2F] p-4 rounded-lg border border-gray-200 dark:border-[#7A1538] space-y-3 hidden"
+                                         id="empty-form-template">
+                                        <div class="flex items-center justify-between">
+                                            <h4 class="font-medium text-gray-900 dark:text-white text-sm">
+                                                Ingredient <span class="form-counter"></span>
+                                            </h4>
+                                            <button type="button"
+                                                    class="remove-ingredient text-red-500 hover:text-red-700 text-sm font-medium">
+                                                Remove
+                                            </button>
+                                        </div>
+                                        {{ formset.empty_form.id }}
+                                        {% for field in formset.empty_form %}
+                                            {% if field.name != 'id' and field.name != 'DELETE' and field.name != 'recipe' %}
+                                                <div>
+                                                    <label for="{{ field.id_for_label }}"
+                                                           class="block text-sm font-medium text-gray-700 dark:text-[#EF88AD] mb-2">
+                                                        {{ field.label }}
+                                                    </label>
+                                                    {{ field }}
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <button type="button"
+                                        id="add-ingredient-bottom"
+                                        class="add-ingredient-button inline-flex items-center gap-2 px-3 py-2 bg-[#670D2F] hover:bg-[#7A1538] text-white rounded-lg transition-colors text-sm font-medium mt-4">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                    </svg>
+                                    Add Item
+                                </button>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                <!-- Action Buttons Sidebar -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white dark:bg-[#420720] rounded-xl shadow-sm border border-gray-200 dark:border-[#670D2F] overflow-hidden sticky top-8">
+                        <div class="p-6 border-b border-gray-200 dark:border-[#670D2F]">
+                            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Actions</h2>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Save or cancel your changes</p>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <!-- Save Button -->
+                            <button type="submit"
+                                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#670D2F] hover:bg-[#7A1538] text-white rounded-lg transition-colors font-medium">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                {% if object %}
+                                    Update Recipe
+                                {% else %}
+                                    Create Recipe
+                                {% endif %}
+                            </button>
+                            <!-- Cancel Button -->
+                            <a href="{% if object %}{% url 'recipes:recipe-detail' object.pk %}{% else %}{% url 'recipes:list' %}{% endif %}"
+                               class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-gray-100 dark:bg-[#670D2F] hover:bg-gray-200 dark:hover:bg-[#7A1538] text-gray-700 dark:text-white rounded-lg transition-colors font-medium">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                                Cancel
+                            </a>
+                            <!-- Additional Actions -->
+                            {% if object %}
+                                <div class="pt-4 border-t border-gray-200 dark:border-[#670D2F]">
+                                    <a href="{% url 'recipes:recipe-detail' object.pk %}"
+                                       class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-sm bg-gray-50 dark:bg-[#670D2F] hover:bg-gray-100 dark:hover:bg-[#7A1538] text-gray-700 dark:text-white rounded-lg transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                            </path>
+                                        </svg>
+                                        View Recipe
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </main>
+    <script>
+document.addEventListener('DOMContentLoaded', function() {
+    const formsetPrefix = '{{ formset.prefix }}';
+    const formContainer = document.getElementById('ingredient-formset');
+    const totalFormsInput = document.getElementById('id_' + formsetPrefix + '-TOTAL_FORMS');
+    const emptyFormTemplate = document.getElementById('empty-form-template');
+
+
+    document.querySelectorAll('.add-ingredient-button').forEach(button => {
+        button.addEventListener('click', function() {
+            let totalForms = parseInt(totalFormsInput.value);
+            const newForm = emptyFormTemplate.cloneNode(true);
+            newForm.classList.remove('hidden');
+            newForm.removeAttribute('id');
+
+            newForm.innerHTML = newForm.innerHTML.replace(/__prefix__/g, totalForms);
+            
+            formContainer.appendChild(newForm);
+            totalFormsInput.value = totalForms + 1;
+            document.getElementById("add-ingredient-bottom").scrollIntoView({ behavior: 'smooth', block: 'center' });
+        })
+    });
+
+    formContainer.addEventListener('click', function(e) {
+        if (e.target && e.target.classList.contains('remove-ingredient')) {
+            e.target.closest('.ingredient-form').remove();
+            updateFormIndices();
+        }
+    });
+
+    function updateFormIndices() {
+        const forms = formContainer.querySelectorAll('.ingredient-form:not(#empty-form-template)');
+        forms.forEach((form, index) => {
+            form.querySelectorAll('input, select').forEach(input => {
+                const name = input.getAttribute('name');
+                if (name) {
+                    input.setAttribute('name', name.replace(/-(\d+)-/, `-${index}-`));
+                }
+                const id = input.getAttribute('id');
+                if (id) {
+                    input.setAttribute('id', id.replace(/-(\d+)-/, `-${index}-`));
+                }
+            });
+        });
+        totalFormsInput.value = forms.length;
+    }
+});
+    </script>
+{% endblock content %}

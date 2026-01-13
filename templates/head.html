@@ -1,0 +1,111 @@
+{% load static tailwind_tags %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>RecipeHub</title>
+        {% tailwind_css %}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+              rel="stylesheet" />
+    </head>
+    <body class="min-h-screen font-['Inter'] dark:bg-[#3A0519]">
+        {% if request.path != "/accounts/login/" %}
+            <header class="border-b border-gray-200 bg-white shadow dark:border-[#670D2F] dark:bg-[#3A0519]">
+                <div class="container mx-auto px-4 py-6">
+                    <div class="flex items-center justify-between">
+                        <a href="{% url 'home' %}"
+                           class="text-2xl font-bold text-pink-600 dark:text-white">RecipeHub</a>
+                        <div class="flex items-center">
+                            <nav class="hidden items-center space-x-6 md:flex">
+                                <a href="{% url 'orders:list' %}"
+                                   class="font-medium text-gray-700 hover:text-pink-600 dark:text-[#EF88AD]">Orders</a>
+                                <a href="{% url 'recipes:list' %}"
+                                   class="font-medium text-gray-700 hover:text-pink-600 dark:text-[#EF88AD]">Recipes</a>
+                                <a href="{% url 'ingredients:list' %}"
+                                   class="font-medium text-gray-700 hover:text-pink-600 dark:text-[#EF88AD]">Ingredients</a>
+                                <a href="{% url 'categories:list' %}"
+                                   class="font-medium text-gray-700 hover:text-pink-600 dark:text-[#EF88AD]">Categories</a>
+                                <a href="{% url 'logout' %}"
+                                   class="font-medium text-gray-700 hover:text-pink-600 dark:text-[#EF88AD]">Logout</a>
+                            </nav>
+                            <div class="md:hidden">
+                                <button id="menu-button"
+                                        class="text-gray-700 focus:outline-none dark:text-white">
+                                    <svg id="menu-open-icon"
+                                         class="h-6 w-6"
+                                         fill="none"
+                                         viewBox="0 0 24 24"
+                                         stroke="currentColor"
+                                         style="--darkreader-inline-stroke: currentColor"
+                                         data-darkreader-inline-stroke="">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" stroke-width="3"></path>
+                                    </svg>
+                                    <svg id="menu-close-icon"
+                                         class="hidden h-6 w-6"
+                                         fill="none"
+                                         viewBox="0 0 24 24"
+                                         stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="mobile-menu" class="mt-4 hidden md:hidden">
+                        <a href="{% url 'orders:list' %}"
+                           class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800">Orders</a>
+                        <a href="{% url 'recipes:list' %}"
+                           class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800">Recipes</a>
+                        <a href="{% url 'ingredients:list' %}"
+                           class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800">Ingredients</a>
+                        <a href="{% url 'categories:list' %}"
+                           class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800">Categories</a>
+                        <a href="{% url 'logout' %}"
+                           class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800">Logout</a>
+                    </div>
+                    <div class="relative mx-auto mt-6 hidden max-w-md flex-1 md:mt-0">
+                        <input id="header-search"
+                               type="text"
+                               placeholder="Search recipes..."
+                               class="w-full rounded-full border-gray-300 py-2 pl-10 pr-4 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-pink-500 dark:bg-[#670D2F] dark:text-white" />
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 transform text-gray-400"
+                             fill="none"
+                             viewBox="0 0 24 24"
+                             stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-6a7 7 0 10-14 0 7 7 0 0014 0z" />
+                        </svg>
+                    </div>
+                </div>
+            </header>
+        {% else %}
+            <header class="border-b border-gray-200 bg-white shadow dark:border-[#670D2F] dark:bg-[#3A0519]">
+                <div class="container mx-auto px-4 py-6">
+                    <div class="flex items-center justify-between">
+                        <a href="{% url 'home' %}"
+                           class="text-2xl font-bold text-pink-600 dark:text-white">RecipeHub</a>
+                    </div>
+                </div>
+            </header>
+        {% endif %}
+        {% block content %}
+        {% endblock content %}
+        <script>
+      if (document.getElementById("menu-button")) {
+        const menuButton = document.getElementById("menu-button");
+        const mobileMenu = document.getElementById("mobile-menu");
+        const openIcon = document.getElementById("menu-open-icon");
+        const closeIcon = document.getElementById("menu-close-icon");
+
+        menuButton.addEventListener("click", () => {
+          mobileMenu.classList.toggle("hidden");
+          openIcon.classList.toggle("hidden");
+          closeIcon.classList.toggle("hidden");
+        });
+      }
+        </script>
+    </body>
+</html>

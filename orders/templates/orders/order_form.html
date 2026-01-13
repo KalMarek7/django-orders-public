@@ -1,0 +1,553 @@
+{% extends "home.html" %}
+{% block content %}
+    <main class="container mx-auto px-4 py-8 md:max-w-11/12">
+        <!-- Header Section -->
+        <section class="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between mb-8">
+            <div class="flex items-center gap-4">
+                <a {% if object %}
+                       href="{% url 'orders:order-detail' order.pk %}"
+                   {% else %}
+                       href="{% url 'orders:list' %}"
+                   {% endif %}
+                   class="p-2 rounded-lg bg-gray-100 dark:bg-[#670D2F] hover:bg-gray-200 dark:hover:bg-[#7A1538] transition-colors">
+                    <svg class="w-5 h-5 text-gray-600 dark:text-white"
+                         fill="none"
+                         stroke="currentColor"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                        {% if object %}
+                            Update Order #{{ object.id }}
+                        {% else %}
+                            Create New Order
+                        {% endif %}
+                    </h1>
+                    <p class="text-sm text-gray-500 dark:text-[#EF88AD]">
+                        <a href="{% url 'orders:list' %}" class="hover:underline">Back to orders</a>
+                    </p>
+                </div>
+            </div>
+        </section>
+        <form method="post" enctype="multipart/form-data" class="space-y-8">
+            {% csrf_token %}
+            <!-- Error Messages -->
+            {% if form.errors or image_formset.errors %}
+                <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
+                    <div class="flex items-start">
+                        <svg class="w-5 h-5 text-red-400 mt-0.5 mr-3"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                            </path>
+                        </svg>
+                        <div>
+                            <h3 class="text-sm font-medium text-red-800 dark:text-red-200">Please correct the following errors:</h3>
+                            <div class="mt-2 text-sm text-red-700 dark:text-red-300">
+                                {{ form.errors }}
+                                {{ image_formset.non_form_errors }}
+                                <ul>
+                                    {% for form in image_formset %}
+                                        {% for error in form.errors %}<li>{{ error }}</li>{% endfor %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Main Form Section -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Basic Information Card -->
+                    <div class="bg-white dark:bg-[#420720] rounded-xl shadow-sm border border-gray-200 dark:border-[#670D2F] overflow-hidden">
+                        <div class="p-6 border-b border-gray-200 dark:border-[#670D2F]">
+                            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Order Information</h2>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Basic details about the order</p>
+                        </div>
+                        <div class="p-6 space-y-6">
+                            <!-- Name Field -->
+                            <div>
+                                <label for="{{ form.name.id_for_label }}"
+                                       class="block text-sm font-medium text-gray-700 dark:text-[#EF88AD] mb-2">
+                                    Name <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.name }}
+                                {% for error in form.name.errors %}<p class="text-red-500 text-sm mt-1">{{ error }}</p>{% endfor %}
+                            </div>
+                            <!-- Recipe Field -->
+                            <div>
+                                <label for="{{ form.recipe.id_for_label }}"
+                                       class="block text-sm font-medium text-gray-700 dark:text-[#EF88AD] mb-2">
+                                    Recipe <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.recipe }}
+                                {% for error in form.recipe.errors %}<p class="text-red-500 text-sm mt-1">{{ error }}</p>{% endfor %}
+                            </div>
+                            <!-- Status Field -->
+                            <div>
+                                <label for="{{ form.status.id_for_label }}"
+                                       class="block text-sm font-medium text-gray-700 dark:text-[#EF88AD] mb-2">
+                                    Status <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.status }}
+                                {% for error in form.status.errors %}<p class="text-red-500 text-sm mt-1">{{ error }}</p>{% endfor %}
+                            </div>
+                            <!-- Deadline Field -->
+                            <div>
+                                <label for="{{ form.deadline.id_for_label }}"
+                                       class="block text-sm font-medium text-gray-700 dark:text-[#EF88AD] mb-2">
+                                    Deadline
+                                </label>
+                                {{ form.deadline }}
+                                {% for error in form.deadline.errors %}<p class="text-red-500 text-sm mt-1">{{ error }}</p>{% endfor %}
+                            </div>
+                            <!-- Description Field -->
+                            <div>
+                                <label for="{{ form.description.id_for_label }}"
+                                       class="block text-sm font-medium text-gray-700 dark:text-[#EF88AD] mb-2">
+                                    Description
+                                </label>
+                                {{ form.description }}
+                                {% for error in form.description.errors %}<p class="text-red-500 text-sm mt-1">{{ error }}</p>{% endfor %}
+                            </div>
+                            <!-- Price Field -->
+                            <div>
+                                <label for="{{ form.price.id_for_label }}"
+                                       class="block text-sm font-medium text-gray-700 dark:text-[#EF88AD] mb-2">
+                                    Price (Sold for)
+                                </label>
+                                {{ form.price }}
+                                {% for error in form.price.errors %}<p class="text-red-500 text-sm mt-1">{{ error }}</p>{% endfor %}
+                            </div>
+                            <!-- Categories Field -->
+                            <div>
+                                <label for="{{ form.categories.id_for_label }}"
+                                       class="block text-sm font-medium text-gray-700 dark:text-[#EF88AD] mb-2">
+                                    Categories
+                                </label>
+                                {{ form.categories }}
+                                {% for error in form.categories.errors %}<p class="text-red-500 text-sm mt-1">{{ error }}</p>{% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Image Formset -->
+                    <div class="bg-white dark:bg-[#420720] rounded-xl shadow-sm border border-gray-200 dark:border-[#670D2F] overflow-hidden">
+                        <div class="p-6 border-b border-gray-200 dark:border-[#670D2F]">
+                            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Order Images</h2>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Add or remove images for this order</p>
+                        </div>
+                        <div class="p-6">
+                            {{ image_formset.management_form }}
+                            <div id="image-formset" class="space-y-4">
+                                {% for form in image_formset %}
+                                    <div class="image-form">
+                                        {{ form.id }}
+                                        {% if form.instance.pk and form.instance.image %}
+                                            <div class="flex items-center justify-between">
+                                                <div class="flex items-center">
+                                                    <div class="image-preview-container w-16 h-16 mr-4">
+                                                        <img src="{{ form.instance.image.url }}"
+                                                             class="w-16 h-16 object-cover rounded-md"
+                                                             alt="Order Image">
+                                                    </div>
+                                                    <span class="file-name dark:text-white">{{ form.instance.image.name|cut:"order_images/" }}</span>
+                                                </div>
+                                                <div class="flex items-center">
+                                                    <a href="#"
+                                                       class="change-image-btn mr-4 text-blue-500 hover:text-blue-700 text-sm">Change</a>
+                                                    {{ form.DELETE }}
+                                                    <label for="{{ form.DELETE.id_for_label }}"
+                                                           class="text-red-500 hover:text-red-700 text-sm ml-2">
+                                                        Delete
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        <div class="image-input-container" style="display: none;">{{ form.image }}</div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <div id="empty-image-form" class="hidden">{{ image_formset.empty_form }}</div>
+                            <button type="button"
+                                    id="add-image-form"
+                                    class="mt-6 inline-flex items-center gap-2 px-3 py-2 bg-[#670D2F] hover:bg-[#7A1538] text-white rounded-lg transition-colors text-sm font-medium">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                                Add Image
+                            </button>
+                        </div>
+                    </div>
+                    {% if object %}
+                        <!-- Scan Receipt Card -->
+                        <div class="bg-white dark:bg-[#420720] rounded-xl shadow-sm border border-gray-200 dark:border-[#670D2F] overflow-hidden">
+                            <div class="p-6 border-b border-gray-200 dark:border-[#670D2F]">
+                                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Scan Receipt</h2>
+                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Upload a receipt to automatically add ingredients.</p>
+                            </div>
+                            <div class="p-6 space-y-4">
+                                <input type="file"
+                                       id="receipt-scanner"
+                                       accept="image/*"
+                                       class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#670D2F] file:text-white hover:file:bg-[#7A1538]">
+                                <button type="button"
+                                        id="scan-button"
+                                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#670D2F] hover:bg-[#7A1538] text-white rounded-lg transition-colors font-medium">
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                         class="h-5 w-5"
+                                         fill="none"
+                                         viewBox="0 0 24 24"
+                                         stroke="currentColor"
+                                         stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                    Scan Receipt
+                                </button>
+                                <div id="scanner-status"
+                                     class="text-sm text-center text-gray-500 dark:text-gray-400"></div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    <!-- Order Items Section -->
+                    {% if formset %}
+                        <div class="bg-white dark:bg-[#420720] rounded-xl shadow-sm border border-gray-200 dark:border-[#670D2F] overflow-hidden">
+                            <div class="p-6 border-b border-gray-200 dark:border-[#670D2F]">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Order Items</h2>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Add ingredients and items to this order</p>
+                                    </div>
+                                    <button type="button"
+                                            id="add-ingredient"
+                                            class="add-ingredient-button inline-flex items-center gap-2 px-3 py-2 bg-[#670D2F] hover:bg-[#7A1538] text-white rounded-lg transition-colors text-sm font-medium">
+                                        <svg class="w-4 h-4 hidden md:block"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                        </svg>
+                                        Add Item
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <div id="ingredient-formset"
+                                     class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {{ formset.management_form }}
+                                    {% if formset.non_form_errors %}
+                                        <div class="md:col-span-2 lg:col-span-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+                                            <h3 class="error text-sm font-medium text-red-800 dark:text-red-200">Please correct the following errors:</h3>
+                                            <div class="mt-2 text-sm text-red-700 dark:text-red-300">{{ formset.non_form_errors }}</div>
+                                        </div>
+                                    {% endif %}
+                                    {% for form in formset %}
+                                        <div class="ingredient-form bg-gray-50 dark:bg-[#670D2F] p-4 rounded-lg border border-gray-200 dark:border-[#7A1538] space-y-3">
+                                            <div class="flex items-center justify-between">
+                                                <h4 class="font-medium text-gray-900 dark:text-white text-sm">Item {{ forloop.counter }}</h4>
+                                                <div class="flex items-center">
+                                                    {{ form.DELETE }}
+                                                    <label for="{{ form.DELETE.id_for_label }}"
+                                                           class="text-red-500 hover:text-red-700 text-sm ml-2">
+                                                        Delete
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            {{ form.id }}
+                                            <div>
+                                                {{ form.ingredient }}
+                                                {% for error in form.ingredient.errors %}<p class="error text-red-500 text-xs mt-1">{{ error }}</p>{% endfor %}
+                                            </div>
+                                            <div>
+                                                {{ form.quantity }}
+                                                {% for error in form.quantity.errors %}<p class="error text-red-500 text-xs mt-1">{{ error }}</p>{% endfor %}
+                                            </div>
+                                            <div>
+                                                {{ form.unit }}
+                                                {% for error in form.unit.errors %}<p class="error text-red-500 text-xs mt-1">{{ error }}</p>{% endfor %}
+                                            </div>
+                                            <div>
+                                                {{ form.price }}
+                                                {% for error in form.price.errors %}<p class="error text-red-500 text-xs mt-1">{{ error }}</p>{% endfor %}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                    <!-- Template form for new items -->
+                                    <div class="ingredient-form bg-gray-50 dark:bg-[#670D2F] p-4 rounded-lg border border-gray-200 dark:border-[#7A1538] space-y-3 hidden"
+                                         id="empty-form-template">
+                                        <div class="flex items-center justify-between">
+                                            <h4 class="font-medium text-gray-900 dark:text-white text-sm">
+                                                Item <span class="form-counter"></span>
+                                            </h4>
+                                            <div class="flex items-center">
+                                                {{ formset.empty_form.DELETE }}
+                                                <label for="{{ formset.empty_form.DELETE.id_for_label }}"
+                                                       class="text-red-500 hover:text-red-700 text-sm ml-2">
+                                                    Delete
+                                                </label>
+                                            </div>
+                                        </div>
+                                        {{ formset.empty_form.id }}
+                                        {{ formset.empty_form.ingredient }}
+                                        {{ formset.empty_form.quantity }}
+                                        {{ formset.empty_form.unit }}
+                                        {{ formset.empty_form.price }}
+                                    </div>
+                                </div>
+                                <div id="ingredient-formset-placeholder"
+                                     class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                                <button type="button"
+                                        id="add-ingredient-bottom"
+                                        class="add-ingredient-button inline-flex items-center gap-2 px-3 py-2 bg-[#670D2F] hover:bg-[#7A1538] text-white rounded-lg transition-colors text-sm font-medium mt-4">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                    </svg>
+                                    Add Item
+                                </button>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                <!-- Action Buttons Sidebar -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white dark:bg-[#420720] rounded-xl shadow-sm border border-gray-200 dark:border-[#670D2F] overflow-hidden sticky top-8">
+                        <div class="p-6 border-b border-gray-200 dark:border-[#670D2F]">
+                            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Actions</h2>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Save or cancel your changes</p>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <!-- Save Button -->
+                            <button type="submit"
+                                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#670D2F] hover:bg-[#7A1538] text-white rounded-lg transition-colors font-medium">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                {% if object %}
+                                    Update Order
+                                {% else %}
+                                    Create Order
+                                {% endif %}
+                            </button>
+                            <!-- Cancel Button -->
+                            <a href="{% if object %}{% url 'orders:order-detail' object.pk %}{% else %}{% url 'orders:list' %}{% endif %}"
+                               class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-gray-100 dark:bg-[#670D2F] hover:bg-gray-200 dark:hover:bg-[#7A1538] text-gray-700 dark:text-white rounded-lg transition-colors font-medium">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                                Cancel
+                            </a>
+                            <!-- Additional Actions -->
+                            {% if object %}
+                                <div class="pt-4 border-t border-gray-200 dark:border-[#670D2F]">
+                                    <a href="{% url 'orders:order-detail' object.pk %}"
+                                       class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-sm bg-gray-50 dark:bg-[#670D2F] hover:bg-gray-100 dark:hover:bg-[#7A1538] text-gray-700 dark:text-white rounded-lg transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                            </path>
+                                        </svg>
+                                        View Order
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </main>
+    <script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Image formset
+    const imageFormset = document.querySelector('#image-formset');
+    const addImageButton = document.querySelector('#add-image-form');
+    const emptyImageForm = document.querySelector('#empty-image-form').cloneNode(true);
+    const imageTotalForms = document.querySelector('#id_images-TOTAL_FORMS');
+    
+    if(addImageButton) {
+        addImageButton.addEventListener('click', function() {
+            const formRegex = RegExp('images-__prefix__', 'g');
+            const formNum = parseInt(imageTotalForms.value);
+            const newForm = emptyImageForm.innerHTML.replace(formRegex, `images-${formNum}`);
+            imageTotalForms.value = formNum + 1;
+            const newFormElement = document.createElement('div');
+            newFormElement.innerHTML = newForm;
+            const labels = newFormElement.getElementsByTagName('label');
+            const checkbox = newFormElement.querySelector('input[type="checkbox"]');
+            console.log(checkbox);
+            checkbox.classList.add('hidden');
+            Array.from(labels).forEach(label => {
+                label.classList.add('hidden');
+            });
+            imageFormset.appendChild(newFormElement);
+        });
+    }
+
+    document.querySelectorAll('.change-image-btn').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const imageForm = this.closest('.image-form');
+            const fileInput = imageForm.querySelector('input[type="file"]');
+            fileInput.click();
+        });
+    });
+
+    document.querySelectorAll('input[type="file"]').forEach(input => {
+        if (input.id !== 'receipt-scanner') {
+            input.addEventListener('change', function() {
+                const imageForm = this.closest('.image-form');
+                const imagePreviewContainer = imageForm.querySelector('.image-preview-container');
+                const fileNameSpan = imageForm.querySelector('.file-name');
+                const file = this.files[0];
+
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        imagePreviewContainer.innerHTML = `<div class="w-16 h-16 bg-gray-200 dark:bg-gray-700 rounded-md"></div>`;
+                        fileNameSpan.textContent = file.name;
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    });
+
+    {% if object %}
+    // Ingredient formset
+    const formsetPrefix = '{{ formset.prefix }}';
+    const formContainer = document.getElementById('ingredient-formset');
+    const placeholder = document.getElementById('ingredient-formset-placeholder');
+    const totalFormsInput = document.getElementById('id_' + formsetPrefix + '-TOTAL_FORMS');
+    const emptyFormTemplate = document.getElementById('empty-form-template');
+
+    function addForm(itemData = null) {
+        if (!emptyFormTemplate || !totalFormsInput) {
+            console.error('Required formset elements not found');
+            return;
+        }
+
+        let totalForms = parseInt(totalFormsInput.value, 10);
+
+        const newForm = emptyFormTemplate.cloneNode(true);
+        newForm.classList.remove('hidden');
+        newForm.removeAttribute('id');
+
+        const counterSpan = newForm.querySelector('.form-counter');
+        if (counterSpan) {
+            counterSpan.textContent = totalForms + 1;
+        }
+
+        newForm.querySelectorAll('input, select').forEach(input => {
+            const oldName = input.getAttribute('name');
+            const oldId = input.getAttribute('id');
+
+            if (oldName) {
+                input.setAttribute('name', oldName.replace('__prefix__', totalForms));
+            }
+            if (oldId) {
+                input.setAttribute('id', oldId.replace('__prefix__', totalForms));
+            }
+
+            if (itemData) {
+                const name = input.getAttribute('name');
+                if (name.endsWith('-ingredient')) {
+                    const ingredientInput = newForm.querySelector(`[name$="-ingredient"]`);
+                    if (ingredientInput) {
+                        ingredientInput.value = itemData.name || '';
+                    }
+                } else if (name.endsWith('-quantity')) {
+                    input.value = itemData.quantity || '';
+                } else if (name.endsWith('-unit')) {
+                    input.value = itemData.unit || '';
+                } else if (name.endsWith('-price')) {
+                    input.value = itemData.total_price || '';
+                }
+            }
+        });
+
+        const container = placeholder || formContainer;
+        if(container) {
+            container.appendChild(newForm);
+        }
+
+        totalFormsInput.value = totalForms + 1;
+    }
+
+    function addIngredientsToFormset(items) {
+        items.forEach(item => addForm(item));
+    }
+
+    // Add form button functionality
+    document.querySelectorAll('.add-ingredient-button').forEach(button => {
+        button.addEventListener('click', () => {
+            addForm()
+            document.getElementById("add-ingredient-bottom").scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    });
+
+    // Receipt scanner functionality
+    document.getElementById('scan-button').addEventListener('click', async () => {
+        const fileInput = document.getElementById('receipt-scanner');
+        const statusDiv = document.getElementById('scanner-status');
+
+        if (fileInput.files.length === 0) {
+            statusDiv.textContent = 'Please select an image first.';
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('receipt_image', fileInput.files[0]);
+
+        statusDiv.textContent = 'Scanning... Please wait.';
+
+        try {
+            const response = await fetch('/orders/api/scan-receipt/{% if object %}{{object.pk}}{% endif %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: formData
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({'error': 'Server returned an error'}));
+                throw new Error(errorData.error || `Server error: ${response.statusText}`);
+            }
+
+            const data = await response.json();
+
+            if (data.error) {
+                throw new Error(data.error);
+            }
+
+            if (data.items.length === 0) {
+                statusDiv.textContent = 'No ingredients found. Please try again and make sure the image is clear and depicts the receipt.';
+                return;
+            } else {
+                addIngredientsToFormset(data.items);
+                statusDiv.textContent = 'Scan complete! Ingredients added below.';
+                document.getElementById("add-ingredient-bottom").scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+        } catch (error) {
+            console.error('Scan failed:', error);
+            statusDiv.textContent = `Error: ${error.message}`;
+        }
+    });
+
+    // Focus on first error
+    function focusOnError() {
+        const error = document.getElementsByClassName('error')[0];
+        if (error) {
+            error.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+    focusOnError();
+    {% endif %}
+});
+    </script>
+{% endblock content %}
