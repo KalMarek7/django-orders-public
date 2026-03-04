@@ -1,16 +1,18 @@
-from django.urls import reverse_lazy
-from django.views import generic
-from .models import Order, OrderItem
-from recipes.models import RecipeIngredient
+import json
+from collections import defaultdict
+
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.forms import inlineformset_factory
-from .forms import OrderForm, OrderItemForm, OrderImageFormSet
+from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import redirect
-from django.contrib import messages
-import json
-from django.http import JsonResponse, HttpResponseBadRequest
-from django.views.decorators.http import require_POST
+from django.urls import reverse_lazy
+from django.views import generic
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+
+from .forms import OrderForm, OrderImageFormSet, OrderItemForm
+from .models import Order, OrderItem
 from .services import get_items_from_receipt
 
 
@@ -43,18 +45,19 @@ class OrderCreateView(LoginRequiredMixin, generic.CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.request.POST:
-            context['image_formset'] = OrderImageFormSet(self.request.POST, self.request.FILES)
+            context["image_formset"] = OrderImageFormSet(
+                self.request.POST, self.request.FILES
+            )
         else:
-            context['image_formset'] = OrderImageFormSet()
+            context["image_formset"] = OrderImageFormSet()
         return context
 
     def form_valid(self, form):
         self.object = form.save(commit=False)
         context = self.get_context_data()
-        image_formset = context['image_formset']
+        image_formset = context["image_formset"]
 
         if self.object:  # for pylance
-
             if not self.object.recipe:
                 messages.error(self.request, "Invalid order data: Recipe not found.")
                 return self.form_invalid(form)
@@ -105,10 +108,12 @@ class OrderUpdateView(LoginRequiredMixin, generic.UpdateView):
             context["formset"] = OrderItemFormSet(
                 self.request.POST, instance=self.object
             )
-            context['image_formset'] = OrderImageFormSet(self.request.POST, self.request.FILES, instance=self.object)
+            context["image_formset"] = OrderImageFormSet(
+                self.request.POST, self.request.FILES, instance=self.object
+            )
         else:
             context["formset"] = OrderItemFormSet(instance=self.object)
-            context['image_formset'] = OrderImageFormSet(instance=self.object)
+            context["image_formset"] = OrderImageFormSet(instance=self.object)
         return context
 
     def post(self, request, *args, **kwargs):
@@ -119,7 +124,9 @@ class OrderUpdateView(LoginRequiredMixin, generic.UpdateView):
             Order, OrderItem, form=OrderItemForm, extra=1, can_delete=True
         )
         formset = OrderItemFormSet(request.POST, request.FILES, instance=self.object)
-        image_formset = OrderImageFormSet(request.POST, request.FILES, instance=self.object)
+        image_formset = OrderImageFormSet(
+            request.POST, request.FILES, instance=self.object
+        )
 
         if form.is_valid() and formset.is_valid() and image_formset.is_valid():
             self.object = form.save()
@@ -142,7 +149,9 @@ class OrderUpdateView(LoginRequiredMixin, generic.UpdateView):
             print("Orders formset errors:", formset.errors)
             print("Image formset errors:", image_formset.errors)
             return self.render_to_response(
-                self.get_context_data(form=form, formset=formset, image_formset=image_formset)
+                self.get_context_data(
+                    form=form, formset=formset, image_formset=image_formset
+                )
             )
 
 
@@ -161,8 +170,25 @@ def receipt_scan_api(request, pk=None):
     image_bytes = image_file.read()
 
     try:
+        aggregated = defaultdict(
+            lambda: {
+                "quantity": 0,
+                "total_price": 0,
+                "unit": "SZT",
+                "unit_price": 0,
+            }
+        )
         items = get_items_from_receipt(image_bytes)
-        return JsonResponse({"items": items})
+
+        for item in items:
+            name = item["name"]
+            aggregated[name]["quantity"] += item["quantity"]
+            aggregated[name]["total_price"] += item["total_price"]
+            aggregated[name]["unit_price"] = item["unit_price"]
+
+        result = [{"name": name, **data} for name, data in aggregated.items()]
+        print(f"RESULT: {result}")
+        return JsonResponse({"items": result})
     except Exception as e:
         print(e)
         return JsonResponse({"error": "Failed to process receipt."}, status=500)

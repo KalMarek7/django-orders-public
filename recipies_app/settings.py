@@ -38,7 +38,7 @@ DEBUG = os.getenv("DEBUG", "False") == "True"
 
 # Gemini API settings
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "YOUR_GOOGLE_API_KEY")
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemma-3-27b-it"
 
 # Application definition
 
